@@ -1,25 +1,26 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using MovieList.Models;
 
 namespace MovieList.Controllers
 {
     public class HomeController : Controller
     {
+        // Declare context property
+        private MovieContext context { get; set; }
+
+        // Add constructor to inject context
+        public HomeController(MovieContext ctx) => context = ctx;
+
         public IActionResult Index()
         {
-            return View();
-        }
+            var movies = context.Movies
+                .Include(m => m.Genre)
+                .OrderBy(m => m.Name)
+                .ToList();
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(movies);
         }
     }
 }
